@@ -1,0 +1,36 @@
+Launch Radar — token-radar-01 entry
+====================================
+
+Bounty: https://make.fun/bounty/token-radar-01
+Slug: token-radar-01. Reward $1,325 (1st $1,000, 2nd-5th $50, 6th-10th $25).
+Deadline: Mon Dec 14, 2026, 10:00 AM UTC (3:00 PM PKT).
+
+Build & run (Node 22.18+, standard library only, no install):
+
+  mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts --input <kit>/input/snapshot.json
+  # writes out/board.json, out/data.js, out/dashboard/, out/screenshots/, out/dossier.json
+
+  Open out/dashboard/index.html in a browser for the dashboard (it reads
+  out/data.js beside it). Screenshots were taken with headless Chromium
+  (Playwright) at 1440x900 from the built out/ dashboard.
+
+Validation (token-radar-tools/validate.mjs reimplements the kit scorer's seven
+gate rows against a built out/; the kit's own `check` needs the transcripts
+bundle, which is the parent's step):
+  - main.ts run twice into two out dirs: byte-identical (diff -r clean).
+    board.json sha256 d44f3d2e3285543107f018df2cbe8b46e69e35af5ac226b95662bd684e3809cd
+    data.js sha256 11dbcbf0a954d4731fad4a55354ad5ad16cb6fee55adee69f81f51fd1e28f984
+    dossier.json sha256 de7f073c8418105f438cc2789d6235143c4a45eaa9ec138f2db521f74d1faace
+  - Local gate: 7/7 PASS (dashboard_files, board_file, sorted_by_value,
+    coverage 40/40 watchlist, farm_steps, screenshots, dossier_matches).
+    Board: 202 rows, all implied values distinct, ranks 1..202.
+    Farm steps: 6 per row, 106-175 chars each.
+    Screenshots: 3 PNGs, 1440x900, 129-209 KB each (cap 512 KiB).
+    Dossier: 675,281 bytes (cap 1.5 MiB), byte-identical to a rebuild.
+  - Dashboard source (index.html + app.css + app.js) 30,542 bytes, under the
+    65,536-byte dossier text cap.
+  - Browser run (headless Chromium, Playwright): 11/11 checks pass — board
+    renders 202 rows, detail dialog opens with 6 farm steps, filtered view
+    shows 16 Lending rows, page recomputes every row's implied value with
+    0 mismatches, multiples table matches the model, no console errors,
+    no failed requests. All three screenshots visually checked.
